@@ -66,7 +66,7 @@ python3 -m http.server 8765        # 本地预览
 
 **明确不做**：不为 SEO 把飞书字样写回攻略；不把 docx 放进 sitemap；不伪造英文 hreflang 指向不存在的 URL。
 
-生成产物：`index.html`、`sitemap.xml`、`trip/{slug}/`（详情页 + `{slug}.docx` / `{slug}_en.docx`）。详情页自上而下：标题摘要天数 → 互链卡片（博客单张头图 / 相册前 5 张等宽 5 列，均外链 `cdn.victor42.work`）→ 结构化正文（中英 `data-lang` 切换）→ Word 下载 → 引流至博客《手把手教你制作旅行攻略》（中 `post/3642/` / 英 `post-en/3642/`，随页面语种切换）。
+生成产物：`index.html`、`sitemap.xml`、`trip/{slug}/`（详情页 + `{slug}.docx` / `{slug}_en.docx`）。详情页自上而下：标题摘要天数 → 互链卡片（博客单张头图 / 相册前 5 张等宽 5 列，均通过 `cdn.victor42.work` Cloudflare Image Transformations 复用与相册站一致的 `width=640,quality=82,format=auto,onerror=redirect` 缩略图）→ 结构化正文（中英 `data-lang` 切换）→ Word 下载 → 引流至博客《手把手教你制作旅行攻略》（中 `post/3642/` / 英 `post-en/3642/`，随页面语种切换）。
 
 首页在卡片网格之后另有「空白攻略模板」区块（链接随页面语种切换）：游览版 / 度假版各提供 Word 与 Markdown 两种下载。模板是静态资源，不进 `data.json`、不当成攻略篇目；源与发布物同在 `templates/`（英文版在 `templates/en/`），md 即源即发布，docx 由生成器在构建时产出到同目录。
 

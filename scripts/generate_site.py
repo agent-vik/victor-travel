@@ -206,6 +206,19 @@ def theme_boot_script() -> str:
 """.strip()
 
 
+CDN_ORIGIN = "https://cdn.victor42.work"
+THUMB_PARAMS = "width=640,quality=82,format=auto,onerror=redirect"
+
+
+def cdn_thumb_url(url: str) -> str:
+    if not url or not url.startswith(CDN_ORIGIN + "/"):
+        return url
+    if "/cdn-cgi/image/" in url or url.lower().split("?")[0].endswith(".gif"):
+        return url
+    path = url[len(CDN_ORIGIN) + 1 :]
+    return f"{CDN_ORIGIN}/cdn-cgi/image/{THUMB_PARAMS}/{path}"
+
+
 def render_link_cards(
     guide: dict,
     covers: dict[str, str] | None = None,
@@ -219,7 +232,7 @@ def render_link_cards(
     def thumb_single(cover: str) -> str:
         return (
             f'<span class="link-card-thumb">'
-            f'<img src="{html.escape(cover)}" alt="" loading="lazy" '
+            f'<img src="{html.escape(cdn_thumb_url(cover))}" alt="" loading="lazy" '
             f'referrerpolicy="no-referrer" decoding="async">'
             f"</span>"
         )
@@ -229,7 +242,7 @@ def render_link_cards(
         for img in images[:5]:
             cells.append(
                 '<span class="link-card-thumb-cell">'
-                f'<img src="{html.escape(img)}" alt="" loading="lazy" '
+                f'<img src="{html.escape(cdn_thumb_url(img))}" alt="" loading="lazy" '
                 f'referrerpolicy="no-referrer" decoding="async">'
                 "</span>"
             )
