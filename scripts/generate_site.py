@@ -19,6 +19,7 @@ generate_site.py joins them → index.html, trip/{slug}/, trip/{slug}/{slug}.doc
 
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 import re
@@ -26,8 +27,6 @@ import shutil
 from datetime import date
 from pathlib import Path
 from xml.sax.saxutils import escape
-
-import markdown
 
 from guide_docx import write_guide_docx
 from guide_render import guide_to_html
@@ -38,8 +37,6 @@ GUIDES_DIR = ROOT / "guides"
 GUIDES_EN_DIR = GUIDES_DIR / "en"
 DATA_PATH = ROOT / "data" / "data.json"
 TRIP_DIR = ROOT / "trip"
-# 资源版本号：对静态资源内容做哈希，内容变更即自动失效缓存，无需手动维护
-import hashlib
 
 
 def _asset_version() -> str:
@@ -87,10 +84,6 @@ DESCRIPTION = {
     "zh": "历次出行前写好的详细行程：每天去哪、住哪、怎么走，附检查清单；部分攻略带有详细的游记长文与旅行相册。",
     "en": "Detailed itineraries written before each trip—where to go each day, where to stay, how to get around—plus checklists; some guides link to full travelogues and photo albums.",
 }
-
-
-LIST_ITEM_RE = re.compile(r"^(\s*)([-*+]|\d+\.)\s+")
-TASK_LI_OPEN_RE = re.compile(r"<li>\s*\[([ xX])\]\s*")
 
 
 def pick(obj: dict | str | None, lang: str) -> str:
@@ -180,42 +173,6 @@ def load_guides() -> list[dict]:
         reverse=True,
     )
     return guides
-
-
-def normalize_markdown_lists(text: str) -> str:
-    """Blank line before lists that follow a non-list line (notebook style)."""
-    lines = text.splitlines()
-    out: list[str] = []
-    for line in lines:
-        if (
-            LIST_ITEM_RE.match(line)
-            and out
-            and out[-1].strip()
-            and not LIST_ITEM_RE.match(out[-1])
-        ):
-            out.append("")
-        out.append(line)
-    return "\n".join(out) + ("\n" if text.endswith("\n") else "")
-
-
-def enhance_task_list_html(html_text: str) -> str:
-    def repl(match: re.Match[str]) -> str:
-        checked = match.group(1).lower() == "x"
-        attrs = ' type="checkbox" disabled'
-        if checked:
-            attrs += " checked"
-        return f'<li class="task-item"><input{attrs}> '
-
-    return TASK_LI_OPEN_RE.sub(repl, html_text)
-
-
-def md_to_html(text: str) -> str:
-    rendered = markdown.markdown(
-        normalize_markdown_lists(text),
-        extensions=["extra", "sane_lists", "tables"],
-        output_format="html5",
-    )
-    return enhance_task_list_html(rendered)
 
 
 def hreflang_for(url: str) -> str:

@@ -45,7 +45,7 @@ python3 -m http.server 8765        # 本地预览
 
 **改动「不生效」排查分层**：① 浏览器缓存（持有旧 index.html/css，普通刷新未必换）→ ② GH Pages 构建（push 后 1-3 分钟，构建历史查 `api.github.com/repos/agent-vik/victor-travel/pages/builds`）→ ③ GH CDN 缓存（HTML `max-age=600`，验证时 URL 加随机 query 绕过）。验证线上改动 rg 完整规则串，勿用短数字（会误命中相似透明度值）。构建失败诊断用 `x-github-request-id` 响应头识别 GH 来源——CF 代理不改变响应头里的 GH 指纹。
 
-依赖见 `requirements.txt`：`python-docx`（Word 生成）、`markdown`（正文渲染）等，安装至 `/home/z/.venv`（持久 venv）。
+依赖见 `requirements.txt`：`python-docx`（Word 生成）、`markdown`（正文渲染）等。
 
 ## 3.5 SEO 现状与策略
 
@@ -60,7 +60,7 @@ python3 -m http.server 8765        # 本地预览
 | OG / Twitter Card（`summary_large_image`） | ✅ 站点默认图 | ✅ 站点默认图 |
 | JSON-LD | `CollectionPage` + `WebSite` | `Article` + `BreadcrumbList` |
 | GA4 | ✅（`assets/analytics.js`，仅生产域名触发） | ✅ |
-| sitemap.xml | ✅ 含全部 15 URL + lastmod | ✅ |
+| sitemap.xml | ✅ 含首页与全部攻略 URL + lastmod | ✅ |
 | robots.txt | ✅ Allow + Sitemap 行 | — |
 | `html lang="zh-CN"` | ✅ | ✅ |
 
