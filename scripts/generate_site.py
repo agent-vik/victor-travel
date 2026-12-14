@@ -41,7 +41,7 @@ TRIP_DIR = ROOT / "trip"
 
 def _asset_version() -> str:
     h = hashlib.md5()
-    for f in ("style.css", "shared.js", "main.js", "guide.js"):
+    for f in ("style.css", "shared.js", "main.js", "guide.js", "analytics.js"):
         p = ROOT / "assets" / f
         if p.exists():
             h.update(p.read_bytes())
@@ -232,7 +232,7 @@ def render_link_cards(
     def thumb_single(cover: str) -> str:
         return (
             f'<span class="link-card-thumb">'
-            f'<img src="{html.escape(cdn_thumb_url(cover))}" alt="" loading="lazy" '
+            f'<img src="{html.escape(cdn_thumb_url(cover))}" alt="" '
             f'referrerpolicy="no-referrer" decoding="async">'
             f"</span>"
         )
@@ -242,7 +242,7 @@ def render_link_cards(
         for img in images[:5]:
             cells.append(
                 '<span class="link-card-thumb-cell">'
-                f'<img src="{html.escape(cdn_thumb_url(img))}" alt="" loading="lazy" '
+                f'<img src="{html.escape(cdn_thumb_url(img))}" alt="" '
                 f'referrerpolicy="no-referrer" decoding="async">'
                 "</span>"
             )
@@ -419,6 +419,14 @@ def render_guide_page(
         ],
     }
 
+    link_cards_html = render_link_cards(guide, covers, album_thumbs)
+    cdn_preconnect = (
+        f'\n    <link rel="preconnect" href="{CDN_ORIGIN}" crossorigin>'
+        f'\n    <link rel="dns-prefetch" href="{CDN_ORIGIN}">'
+        if CDN_ORIGIN in link_cards_html
+        else ""
+    )
+
     return f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -449,9 +457,9 @@ def render_guide_page(
     <meta name="twitter:image" content="{html.escape(og_image)}">
 
     <meta name="theme-color" content="#2A9D8F">
-    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">{cdn_preconnect}
 
-    <script src="../../assets/analytics.js"></script>
+    <script defer src="../../assets/analytics.js?v={ASSET_VERSION}"></script>
     <script type="application/ld+json">
 {json.dumps(json_ld, ensure_ascii=False, indent=2)}
     </script>
@@ -482,7 +490,7 @@ def render_guide_page(
             {render_meta_chips(guide)}
         </header>
 
-        {render_link_cards(guide, covers, album_thumbs)}
+        {link_cards_html}
 
         <article class="panel guide-body" data-lang="zh">
 {body_html_zh}
@@ -604,7 +612,7 @@ def render_index(guides: list[dict]) -> str:
     <link rel="icon" type="image/svg+xml" href="./favicon.svg">
     <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
 
-    <script src="./assets/analytics.js"></script>
+    <script defer src="./assets/analytics.js?v={ASSET_VERSION}"></script>
     <script type="application/ld+json">
 {json.dumps(json_ld, ensure_ascii=False, indent=2)}
     </script>
