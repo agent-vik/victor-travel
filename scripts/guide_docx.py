@@ -311,8 +311,17 @@ def build_guide_docx(title: str, body: str, source_url: str = "", *, lang: str =
 
     if source_url:
         p = doc.add_paragraph()
-        p.paragraph_format.space_before = Pt(6)
+        p.paragraph_format.space_before = Pt(10)
         p.paragraph_format.space_after = Pt(0)
+        pPr = p._p.get_or_add_pPr()
+        pBdr = OxmlElement("w:pBdr")
+        top = OxmlElement("w:top")
+        top.set(qn("w:val"), "single")
+        top.set(qn("w:sz"), "4")
+        top.set(qn("w:space"), "8")
+        top.set(qn("w:color"), "D1D5DB")
+        pBdr.append(top)
+        pPr.append(pBdr)
         _add_hyperlink(p, source_url, source_url, size=9)
 
     return doc
