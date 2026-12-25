@@ -292,11 +292,7 @@ def build_guide_docx(title: str, body: str, source_url: str = "", *, lang: str =
     section.left_margin = Cm(2.2)
     section.right_margin = Cm(2.2)
 
-    _add_paragraph(doc, title, style="Title", size=20, bold=True, space_after=6)
-    if source_url:
-        p = _add_paragraph(doc, source_url, size=9, space_after=14)
-        for run in p.runs:
-            _set_run_font(run, size=9, color=COLOR_MUTED)
+    _add_paragraph(doc, title, style="Title", size=20, bold=True, space_after=12)
 
     for sec_title, content in split_sections(body.strip()):
         _add_paragraph(doc, sec_title, style="Heading 2", size=14, bold=True, space_after=8)
@@ -312,6 +308,12 @@ def build_guide_docx(title: str, body: str, source_url: str = "", *, lang: str =
         else:
             _add_generic(doc, content)
         doc.add_paragraph()
+
+    if source_url:
+        p = doc.add_paragraph()
+        p.paragraph_format.space_before = Pt(6)
+        p.paragraph_format.space_after = Pt(0)
+        _add_hyperlink(p, source_url, source_url, size=9)
 
     return doc
 

@@ -739,7 +739,7 @@ def main() -> None:
         (out_dir / "index.html").write_text(
             render_guide_page(guide, covers, album_thumbs), encoding="utf-8"
         )
-        page_url = f"{SITE['origin'].rstrip('/')}/{TRIP_PREFIX}/{guide['slug']}/"
+        site_url = f"{SITE['origin'].rstrip('/')}/"
         docx_path = out_dir / f"{guide['slug']}.docx"
         legacy_docx = out_dir / "guide.docx"
         if legacy_docx.exists():
@@ -748,7 +748,7 @@ def main() -> None:
             pick(guide.get("title"), "zh"),
             guide["body"],
             docx_path,
-            source_url=page_url,
+            source_url=site_url,
             lang="zh",
         )
         if guide.get("body_en"):
@@ -760,7 +760,7 @@ def main() -> None:
                 pick(guide.get("title"), "en"),
                 guide["body_en"],
                 en_docx_path,
-                source_url=page_url,
+                source_url=site_url,
                 lang="en",
             )
             print(
